@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>翰林盟主 · 漢字合體</title>
+  <style>
+    :root {
+      --bg-page: #faf8ef;
+      --text-main: #776e65;
+      --text-muted: #8f7a66;
+      --board-bg: #bbada0;
+      --cell-empty: #cdc1b4;
+      --btn-bg: #8f7a66;
+      --btn-hover: #7f6a56;
+      --btn-text: #f9f6f2;
+      --card-bg: #eee4da;
+      --accent: #d69e2e;
+      --danger: #9b2c2c;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: "Inter", "Noto Sans CJK TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Header & Scoreboard */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .title-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(1.65rem, 6vw, 2.15rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      line-height: 1.05;
+    }
+
+    .subtitle {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: var(--board-bg);
+      color: #fff;
+      border-radius: 8px;
+      padding: 6px 12px;
+      min-width: 70px;
+      text-align: center;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+    }
+
+    .stat-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #eee4da;
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.25;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hint {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 9px 13px;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
+      touch-action: manipulation;
+    }
+
+    button:hover {
+      background: var(--btn-hover);
+    }
+
+    button:active {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+
+    button.secondary {
+      background: var(--card-bg);
+      color: var(--text-main);
+    }
+
+    button.secondary:hover {
+      background: #e2d5c8;
+    }
+
+    button.accent {
+      background: var(--accent);
+      color: #1a202c;
+    }
+
+    button.accent:hover {
+      background: #c58f24;
+    }
+
+    /* Board Container */
+    .board-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: var(--board-bg);
+      border-radius: 12px;
+      padding: 10px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      box-shadow: 0 8px 20px rgba(119, 110, 101, 0.16);
+    }
+
+    .grid {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .cell {
+      border-radius: 8px;
+      background: var(--cell-empty);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.75rem, 9vw, 2.55rem);
+      font-weight: 800;
+      line-height: 1;
+      color: var(--text-main);
+      transition: background-color 0.1s ease, color 0.1s ease;
+      position: relative;
+      will-change: transform;
+    }
+
+    .cell.has-tile {
+      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .cell.tile-spawn {
+      animation: tileSpawn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cell.tile-merge {
+      animation: tileMerge 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cell.tile-bad {
+      animation: tileShake 0.28s ease;
+    }
+
+    .cell.tile-win {
+      box-shadow: 0 0 0 2px #f6e05e, 0 0 18px rgba(214, 158, 46, 0.75);
+    }
+
+    @keyframes tileSpawn {
+      0% { transform: scale(0.45); opacity: 0.4; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes tileMerge {
+      0% { transform: scale(0.92); }
+      45% { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes tileShake {
+      0%, 100% { transform: translateX(0) scale(1); }
+      25% { transform: translateX(-4px) scale(1.06); }
+      75% { transform: translateX(4px) scale(1.06); }
+    }
+
+    /* Footer */
+    .footer-note {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Modal Overlay */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(26, 32, 44, 0.56);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.18s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 390px;
+      background: var(--bg-page);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      color: var(--text-main);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-title.win {
+      color: #b7791f;
+    }
+
+    .modal-title.lose {
+      color: var(--danger);
+    }
+
+    .modal-summary {
+      font-size: 0.92rem;
+      background: var(--card-bg);
+      padding: 10px 12px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+    }
+
+    .recipes-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .recipes-box {
+      width: 100%;
+      height: 170px;
+      border: 1px solid #d4c6b8;
+      border-radius: 8px;
+      padding: 10px;
+      background: #fffdf9;
+      color: #4a433d;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Noto Sans CJK TC", monospace;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      resize: none;
+      outline: none;
+    }
+
+    .recipes-box:focus {
+      border-color: var(--accent);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .modal-actions button {
+      flex: 1 1 auto;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #2d3748;
+      color: #f7fafc;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 80;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 380px) {
+      .app {
+        padding: 12px;
+      }
+      .board-container {
+        padding: 8px;
+      }
+      .grid {
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="title-wrap">
+        <h1 class="title">翰林盟主</h1>
+        <span class="subtitle">漢字合體 · 目標「主」</span>
+      </div>
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-label">分數</div>
+          <div class="stat-value" id="scoreVal">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">步數</div>
+          <div class="stat-value" id="movesVal">0</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="hint">
+        合併「日」「月」探索配方。<br />
+        小心出現 <strong>貪 (−64)</strong>!
+      </div>
+      <div class="btn-group">
+        <button id="soundBtn" class="secondary" type="button" aria-label="Toggle Sound">🔊 聲音</button>
+        <button id="newGameBtn" type="button">重新遊戲</button>
+      </div>
+    </div>
+
+    <section class="board-container" id="boardContainer" aria-label="Game Board">
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <p class="footer-note">
+      PC: Arrow keys or WASD &nbsp;·&nbsp; Mobile: Swipe on the board
+    </p>
+  </main>
+
+  <!-- End Game Modal (WIN / LOSE) -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <h2 class="modal-title" id="modalTitle">Game Over</h2>
+      <div class="modal-summary">
+        <span id="modalScore">分數: 0</span>
+        <span id="modalMoves">步數: 0</span>
+      </div>
+      <div>
+        <div class="recipes-label">
+          <span>本回合發現的配方</span>
+          <span id="recipesCount">0</span>
+        </div>
+        <textarea id="recipesBox" class="recipes-box" readonly aria-label="Discovered recipes"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button id="copyRecipesBtn" class="secondary" type="button">抄寫配方</button>
+        <button id="continueBtn" class="accent" type="button" style="display:none;">繼續遊戲</button>
+        <button id="modalNewGameBtn" type="button">重新遊戲</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">抄了!</div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const GRID_SIZE = 4;
+      const WIN_CHAR = "主";
+      const SPAWN_POOL = ["日", "月"];
+      const MASTER_GAIN_DEFAULT = 0.65;
+
+      // Exact scoring table (貪 = -64 penalty, 主 = 256)
+      const CHAR_POINTS = {
+        "日": 1,
+        "月": 1,
+        "明": 2,
+        "天": 2,
+        "地": 2,
+        "人": 4,
+        "時": 8,
+        "利": 8,
+        "和": 8,
+        "文": 8,
+        "農": 8,
+        "工": 8,
+        "商": 16,
+        "士": 16,
+        "世": 24,
+        "官": 32,
+        "品": 32,
+        "富": 32,
+        "廉": 32,
+        "政": 96,
+        "主": 256,
+        "貪": -64
+      };
+
+      // Exact tile colors: [background, foreground]
+      const TILE_COLORS = {
+        "":   ["#cdc1b4", "#776e65"],
+        "日": ["#eee4da", "#776e65"],
+        "月": ["#ede0c8", "#776e65"],
+        "明": ["#f2b179", "#f9f6f2"],
+        "天": ["#f59563", "#f9f6f2"],
+        "地": ["#f67c5f", "#f9f6f2"],
+        "人": ["#f65e3b", "#f9f6f2"],
+        "時": ["#edcf72", "#f9f6f2"],
+        "利": ["#edcc61", "#f9f6f2"],
+        "和": ["#edc850", "#f9f6f2"],
+        "文": ["#edc53f", "#f9f6f2"],
+        "農": ["#edc22e", "#f9f6f2"],
+        "工": ["#e4b826", "#f9f6f2"],
+        "商": ["#3c3a32", "#f9f6f2"],
+        "士": ["#5c5346", "#f9f6f2"],
+        "世": ["#7b5ea7", "#f9f6f2"],
+        "官": ["#2b6cb0", "#f9f6f2"],
+        "品": ["#2c7a7b", "#f9f6f2"],
+        "富": ["#b7791f", "#f9f6f2"],
+        "廉": ["#2f855a", "#f9f6f2"],
+        "政": ["#9b2c2c", "#f9f6f2"],
+        "主": ["#d69e2e", "#1a202c"],
+        "貪": ["#1a202c", "#feb2b2"]
+      };
+
+      // 35 Balanced Recipes only (no legacy recipes; hidden until discovered)
+      const RAW_RECIPES = [
+        ["日", "月", "明"],
+        ["日", "日", "天"],
+        ["月", "月", "地"],
+        ["地", "天", "人"],
+        ["天", "天", "時"],
+        ["地", "地", "利"],
+        ["人", "人", "和"],
+        ["人", "明", "文"],
+        ["文", "人", "士"],
+        ["地", "人", "農"],
+        ["日", "人", "工"],
+        ["利", "人", "商"],
+        ["和", "士", "官"],
+        ["官", "利", "貪"],
+        ["文", "明", "品"],
+        ["官", "品", "政"],
+        ["明", "明", "日"],
+        ["工", "商", "官"],
+        ["工", "工", "利"],
+        ["農", "農", "和"],
+        ["士", "士", "品"],
+        ["文", "士", "官"],
+        ["日", "文", "廉"],
+        ["利", "利", "商"],
+        ["和", "和", "士"],
+        ["士", "利", "官"],
+        ["文", "和", "官"],
+        ["文", "文", "品"],
+        ["貪", "品", "廉"],
+        ["廉", "廉", "貪"],
+        ["廉", "官", "政"],
+        ["官", "商", "貪"],
+        ["時", "時", "世"],
+        ["世", "世", "月"],
+        ["世", "政", "主"]
+      ];
+
+      function makeKey(a, b) {
+        return a <= b ? `${a}|${b}` : `${b}|${a}`;
+      }
+
+      const RECIPES = new Map();
+      for (const [a, b, res] of RAW_RECIPES) {
+        RECIPES.set(makeKey(a, b), res);
+      }
+
+      // Game State
+      let board = [];
+      let moves = 0;
+      let wonOnce = false;
+      let gameOver = false;
+      let soundEnabled = true;
+      let discoveredRecipes = new Map(); // normalizedKey -> "A + B = R"
+      let lastSpawnPos = null;           // "r,c"
+      let lastMergePositions = new Set(); // Set of "r,c"
+
+      // Centralized Web Audio graph: voices -> masterGain -> compressor -> destination
+      let audioCtx = null;
+      let masterGain = null;
+      let compressor = null;
+
+      // DOM Elements
+      const gridEl = document.getElementById("grid");
+      const boardContainer = document.getElementById("boardContainer");
+      const scoreVal = document.getElementById("scoreVal");
+      const movesVal = document.getElementById("movesVal");
+      const soundBtn = document.getElementById("soundBtn");
+      const newGameBtn = document.getElementById("newGameBtn");
+      const modalBackdrop = document.getElementById("modalBackdrop");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalScore = document.getElementById("modalScore");
+      const modalMoves = document.getElementById("modalMoves");
+      const recipesCount = document.getElementById("recipesCount");
+      const recipesBox = document.getElementById("recipesBox");
+      const copyRecipesBtn = document.getElementById("copyRecipesBtn");
+      const continueBtn = document.getElementById("continueBtn");
+      const modalNewGameBtn = document.getElementById("modalNewGameBtn");
+      const toastEl = document.getElementById("toast");
+
+      // Build 16 cell DOM nodes once
+      const cellEls = [];
+      for (let r = 0; r < GRID_SIZE; r++) {
+        const rowEls = [];
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          gridEl.appendChild(cell);
+          rowEls.push(cell);
+        }
+        cellEls.push(rowEls);
+      }
+
+      // --- Centralized Web Audio API Sound Effects ---
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return null;
+          audioCtx = new AudioContextClass();
+
+          masterGain = audioCtx.createGain();
+          masterGain.gain.setValueAtTime(MASTER_GAIN_DEFAULT, audioCtx.currentTime);
+
+          compressor = audioCtx.createDynamicsCompressor();
+          compressor.threshold.setValueAtTime(-14, audioCtx.currentTime);
+          compressor.knee.setValueAtTime(18, audioCtx.currentTime);
+          compressor.ratio.setValueAtTime(8, audioCtx.currentTime);
+          compressor.attack.setValueAtTime(0.003, audioCtx.currentTime);
+          compressor.release.setValueAtTime(0.18, audioCtx.currentTime);
+
+          masterGain.connect(compressor);
+          compressor.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        if (masterGain && audioCtx) {
+          masterGain.gain.setTargetAtTime(MASTER_GAIN_DEFAULT, audioCtx.currentTime, 0.01);
+        }
+        return audioCtx;
+      }
+
+      function playTone({ type, freqStart, freqEnd, startTime, duration, peak, curve = "exp" }) {
+        const ctx = ensureAudio();
+        if (!ctx || !masterGain) return;
+
+        const osc = ctx.createOscillator();
+        const env = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freqStart, startTime);
+        if (curve === "linear") {
+          osc.frequency.linearRampToValueAtTime(freqEnd, startTime + duration);
+        } else {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), startTime + duration);
+        }
+
+        env.gain.setValueAtTime(0.0001, startTime);
+        env.gain.linearRampToValueAtTime(peak, startTime + 0.012);
+        env.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+        osc.connect(env);
+        env.connect(masterGain);
+        osc.start(startTime);
+        osc.stop(startTime + duration + 0.02);
+      }
+
+      function playMoveSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        playTone({
+          type: "triangle",
+          freqStart: 210,
+          freqEnd: 115,
+          startTime: ctx.currentTime,
+          duration: 0.065,
+          peak: 0.22
+        });
+      }
+
+      function playMergeSound(tierValue) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const baseFreq = Math.min(920, 310 + Math.max(1, tierValue) * 4.5);
+        playTone({
+          type: "sine",
+          freqStart: baseFreq,
+          freqEnd: baseFreq * 1.25,
+          startTime: ctx.currentTime,
+          duration: 0.16,
+          peak: 0.34
+        });
+      }
+
+      function playBadSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        playTone({
+          type: "sawtooth",
+          freqStart: 135,
+          freqEnd: 75,
+          startTime: ctx.currentTime,
+          duration: 0.24,
+          peak: 0.3,
+          curve: "linear"
+        });
+      }
+
+      function playWinSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          playTone({
+            type: "triangle",
+            freqStart: freq,
+            freqEnd: freq * 1.02,
+            startTime: now + idx * 0.09,
+            duration: 0.42,
+            peak: 0.36
+          });
+        });
+      }
+
+      // --- Core Game Logic ---
+      function createEmptyBoard() {
+        return Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(""));
+      }
+
+      function computeScore(b) {
+        let sum = 0;
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            const ch = b[r][c];
+            if (ch) sum += (CHAR_POINTS[ch] ?? 0);
+          }
+        }
+        return sum;
+      }
+
+      function compressAndMergeLine(line) {
+        const tiles = [];
+        for (let i = 0; i < line.length; i++) {
+          if (line[i]) tiles.push(line[i]);
+        }
+
+        const out = [];
+        const merges = [];
+        const mergedIndices = [];
+        let changed = false;
+
+        let i = 0;
+        while (i < tiles.length) {
+          if (i + 1 < tiles.length) {
+            const a = tiles[i];
+            const b = tiles[i + 1];
+            const key = makeKey(a, b);
+            const res = RECIPES.get(key);
+            if (res !== undefined) {
+              mergedIndices.push(out.length);
+              out.push(res);
+              merges.push({ a, b, res, key });
+              changed = true;
+              i += 2;
+              continue;
+            }
+          }
+          out.push(tiles[i]);
+          i += 1;
+        }
+
+        while (out.length < GRID_SIZE) {
+          out.push("");
+        }
+
+        if (!changed) {
+          for (let k = 0; k < GRID_SIZE; k++) {
+            if (out[k] !== line[k]) {
+              changed = true;
+              break;
+            }
+          }
+        }
+
+        return { out, changed, merges, mergedIndices };
+      }
+
+      function simulateMove(srcBoard, direction) {
+        const next = createEmptyBoard();
+        let anyChanged = false;
+        const allMerges = [];
+        const mergedCoords = new Set();
+
+        if (direction === "LEFT") {
+          for (let r = 0; r < GRID_SIZE; r++) {
+            const res = compressAndMergeLine(srcBoard[r]);
+            next[r] = res.out;
+            if (res.changed) anyChanged = true;
+            allMerges.push(...res.merges);
+            for (const c of res.mergedIndices) mergedCoords.add(`${r},${c}`);
+          }
+        } else if (direction === "RIGHT") {
+          for (let r = 0; r < GRID_SIZE; r++) {
+            const rev = [...srcBoard[r]].reverse();
+            const res = compressAndMergeLine(rev);
+            next[r] = res.out.reverse();
+            if (res.changed) anyChanged = true;
+            allMerges.push(...res.merges);
+            for (const idx of res.mergedIndices) {
+              const c = GRID_SIZE - 1 - idx;
+              mergedCoords.add(`${r},${c}`);
+            }
+          }
+        } else if (direction === "UP") {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            const col = [];
+            for (let r = 0; r < GRID_SIZE; r++) col.push(srcBoard[r][c]);
+            const res = compressAndMergeLine(col);
+            for (let r = 0; r < GRID_SIZE; r++) next[r][c] = res.out[r];
+            if (res.changed) anyChanged = true;
+            allMerges.push(...res.merges);
+            for (const r of res.mergedIndices) mergedCoords.add(`${r},${c}`);
+          }
+        } else if (direction === "DOWN") {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            const col = [];
+            for (let r = GRID_SIZE - 1; r >= 0; r--) col.push(srcBoard[r][c]);
+            const res = compressAndMergeLine(col);
+            const revOut = res.out.reverse();
+            for (let r = 0; r < GRID_SIZE; r++) next[r][c] = revOut[r];
+            if (res.changed) anyChanged = true;
+            allMerges.push(...res.merges);
+            for (const idx of res.mergedIndices) {
+              const r = GRID_SIZE - 1 - idx;
+              mergedCoords.add(`${r},${c}`);
+            }
+          }
+        }
+
+        return { board: next, changed: anyChanged, merges: allMerges, mergedCoords };
+      }
+
+      function hasValidMove(b) {
+        for (const dir of ["UP", "DOWN", "LEFT", "RIGHT"]) {
+          if (simulateMove(b, dir).changed) return true;
+        }
+        return false;
+      }
+
+      function spawnTile(b) {
+        const empties = [];
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            if (!b[r][c]) empties.push([r, c]);
+          }
+        }
+        if (empties.length === 0) return null;
+        const [r, c] = empties[Math.floor(Math.random() * empties.length)];
+        const ch = SPAWN_POOL[Math.floor(Math.random() * SPAWN_POOL.length)];
+        b[r][c] = ch;
+        return `${r},${c}`;
+      }
+
+      function render() {
+        const score = computeScore(board);
+        scoreVal.textContent = String(score);
+        movesVal.textContent = String(moves);
+
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            const ch = board[r][c];
+            const el = cellEls[r][c];
+            const [bg, fg] = TILE_COLORS[ch] || ["#3c3a32", "#f9f6f2"];
+
+            el.textContent = ch;
+            el.style.backgroundColor = bg;
+            el.style.color = fg;
+
+            el.className = "cell";
+            if (ch) el.classList.add("has-tile");
+            if (ch === WIN_CHAR) el.classList.add("tile-win");
+
+            const posKey = `${r},${c}`;
+            if (lastMergePositions.has(posKey)) {
+              void el.offsetWidth;
+              el.classList.add(ch === "貪" ? "tile-bad" : "tile-merge");
+            } else if (lastSpawnPos === posKey) {
+              void el.offsetWidth;
+              el.classList.add("tile-spawn");
+            }
+          }
+        }
+      }
+
+      function resetGame() {
+        closeModal();
+        board = createEmptyBoard();
+        moves = 0;
+        wonOnce = false;
+        gameOver = false;
+        discoveredRecipes.clear();
+        lastMergePositions.clear();
+        lastSpawnPos = null;
+
+        spawnTile(board);
+        lastSpawnPos = spawnTile(board);
+        render();
+      }
+
+      function handleMove(direction) {
+        if (gameOver || modalBackdrop.classList.contains("open")) return;
+
+        const result = simulateMove(board, direction);
+        if (!result.changed) return;
+
+        board = result.board;
+        moves += 1;
+        lastMergePositions = result.mergedCoords;
+
+        let hadBadMerge = false;
+        let maxMergeVal = 0;
+        let formedWin = false;
+
+        for (const m of result.merges) {
+          if (!discoveredRecipes.has(m.key)) {
+            discoveredRecipes.set(m.key, `${m.a} + ${m.b} = ${m.res}`);
+          }
+          if (m.res === "貪") hadBadMerge = true;
+          if (m.res === WIN_CHAR) formedWin = true;
+          const val = CHAR_POINTS[m.res] ?? 1;
+          if (val > maxMergeVal) maxMergeVal = val;
+        }
+
+        lastSpawnPos = spawnTile(board);
+        render();
+
+        if (formedWin && !wonOnce) {
+          wonOnce = true;
+          playWinSound();
+          openModal("WIN");
+          return;
+        }
+
+        if (hadBadMerge) {
+          playBadSound();
+        } else if (result.merges.length > 0) {
+          playMergeSound(maxMergeVal);
+        } else {
+          playMoveSound();
+        }
+
+        if (!hasValidMove(board)) {
+          gameOver = true;
+          openModal("LOSE");
+        }
+      }
+
+      // --- Modal & Copy Recipes ---
+      function openModal(outcome) {
+        const isWin = outcome === "WIN";
+        modalTitle.textContent = isWin ? "🎉 勝利！達成「主」" : "Game Over · 無路可走";
+        modalTitle.className = `modal-title ${isWin ? "win" : "lose"}`;
+        modalScore.textContent = `分數: ${computeScore(board)}`;
+        modalMoves.textContent = `步數: ${moves}`;
+
+        const list = Array.from(discoveredRecipes.values());
+        recipesCount.textContent = `${list.length} 項`;
+        recipesBox.value = list.length > 0 ? list.join("\n") : "(No recipes discovered yet)";
+        continueBtn.style.display = isWin ? "inline-block" : "none";
+
+        modalBackdrop.classList.add("open");
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove("open");
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1800);
+      }
+
+      function copyRecipesToClipboard() {
+        const text = recipesBox.value;
+        if (!text) return;
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast("配方抄了!");
+          }).catch(() => {
+            fallbackCopy();
+          });
+        } else {
+          fallbackCopy();
+        }
+
+        function fallbackCopy() {
+          try {
+            recipesBox.focus();
+            recipesBox.select();
+            recipesBox.setSelectionRange(0, text.length);
+            const ok = document.execCommand("copy");
+            showToast(ok ? "配方抄了!" : "長按格子抄寫配方");
+          } catch {
+            showToast("Long-press box to copy");
+          }
+        }
+      }
+
+      // --- Event Listeners ---
+      window.addEventListener("keydown", (ev) => {
+        const keyMap = {
+          ArrowUp: "UP",
+          ArrowDown: "DOWN",
+          ArrowLeft: "LEFT",
+          ArrowRight: "RIGHT",
+          w: "UP", W: "UP",
+          s: "DOWN", S: "DOWN",
+          a: "LEFT", A: "LEFT",
+          d: "RIGHT", D: "RIGHT"
+        };
+        const dir = keyMap[ev.key];
+        if (!dir) return;
+        if (ev.key.startsWith("Arrow")) ev.preventDefault();
+        handleMove(dir);
+      });
+
+      // Touch swipe handling on the board
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let touchActive = false;
+
+      boardContainer.addEventListener("touchstart", (ev) => {
+        if (ev.touches.length !== 1) return;
+        touchStartX = ev.touches[0].clientX;
+        touchStartY = ev.touches[0].clientY;
+        touchActive = true;
+      }, { passive: true });
+
+      boardContainer.addEventListener("touchend", (ev) => {
+        if (!touchActive || ev.changedTouches.length === 0) return;
+        touchActive = false;
+        const dx = ev.changedTouches[0].clientX - touchStartX;
+        const dy = ev.changedTouches[0].clientY - touchStartY;
+        const minSwipe = 24;
+
+        if (Math.abs(dx) < minSwipe && Math.abs(dy) < minSwipe) return;
+
+        if (Math.abs(dx) > Math.abs(dy)) {
+          handleMove(dx > 0 ? "RIGHT" : "LEFT");
+        } else {
+          handleMove(dy > 0 ? "DOWN" : "UP");
+        }
+      }, { passive: true });
+
+      soundBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        soundBtn.textContent = soundEnabled ? "🔊 聲音" : "🔇 靜音";
+        if (soundEnabled) ensureAudio();
+      });
+
+      newGameBtn.addEventListener("click", resetGame);
+      modalNewGameBtn.addEventListener("click", resetGame);
+      continueBtn.addEventListener("click", closeModal);
+      copyRecipesBtn.addEventListener("click", copyRecipesToClipboard);
+
+      // Initialize game
+      resetGame();
+    })();
+  </script>
+</body>
+</html>
