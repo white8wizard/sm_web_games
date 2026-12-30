@@ -3,20 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>翰林盟主 · 漢字合體</title>
+  <title>貓狗公婆</title>
   <style>
     :root {
-      --bg-page: #faf8ef;
-      --text-main: #776e65;
-      --text-muted: #8f7a66;
-      --board-bg: #bbada0;
-      --cell-empty: #cdc1b4;
-      --btn-bg: #8f7a66;
-      --btn-hover: #7f6a56;
-      --btn-text: #f9f6f2;
-      --card-bg: #eee4da;
-      --accent: #d69e2e;
-      --danger: #9b2c2c;
+      --bg-page: #f5f2eb;
+      --bg-board: #bbada0;
+      --text-main: #2d2a26;
+      --text-muted: #6f675f;
+      --accent: #b83227;
+      --card-bg: #fffdf9;
+      --border: #dfd7cb;
     }
 
     * {
@@ -27,54 +23,39 @@
     html, body {
       margin: 0;
       padding: 0;
-      width: 100%;
-      min-height: 100%;
       background: var(--bg-page);
       color: var(--text-main);
-      font-family: "Inter", "Noto Sans CJK TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      overflow-x: hidden;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      overscroll-behavior: none;
     }
 
     .app {
-      width: 100%;
-      max-width: 440px;
-      padding: 16px;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 14px 32px;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    /* Header & Scoreboard */
-    .header {
+    header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
-    .title-wrap {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .title {
+    .title-group h1 {
       margin: 0;
-      font-size: clamp(1.65rem, 6vw, 2.15rem);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--text-main);
-      line-height: 1.05;
+      font-size: 1.65rem;
+      letter-spacing: 0.03em;
     }
 
-    .subtitle {
-      font-size: 0.78rem;
+    .title-group p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
       color: var(--text-muted);
-      margin-top: 2px;
     }
 
     .stats {
@@ -83,180 +64,137 @@
     }
 
     .stat-box {
-      background: var(--board-bg);
-      color: #fff;
-      border-radius: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
       padding: 6px 12px;
-      min-width: 70px;
+      min-width: 74px;
       text-align: center;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.05);
     }
 
     .stat-label {
-      font-size: 0.65rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #eee4da;
-      font-weight: 700;
+      font-size: 0.72rem;
+      color: var(--text-muted);
     }
 
     .stat-value {
       font-size: 1.15rem;
-      font-weight: 800;
-      line-height: 1.25;
+      font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
 
-    /* Toolbar */
     .toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .hint {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      line-height: 1.3;
-    }
-
-    .btn-group {
+    .btn-row {
       display: flex;
-      gap: 6px;
-      flex-shrink: 0;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     button {
-      border: none;
-      border-radius: 8px;
-      background: var(--btn-bg);
-      color: var(--btn-text);
-      font-size: 0.85rem;
-      font-weight: 700;
-      padding: 9px 13px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 0.92rem;
+      font-weight: 600;
       cursor: pointer;
-      transition: transform 0.08s ease, background 0.15s ease, box-shadow 0.15s ease;
-      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
-      touch-action: manipulation;
-    }
-
-    button:hover {
-      background: var(--btn-hover);
+      transition: transform 0.08s ease, background 0.15s ease;
     }
 
     button:active {
-      transform: translateY(1px);
-      box-shadow: none;
+      transform: scale(0.96);
     }
 
-    button.secondary {
+    button.primary {
+      background: #8f6b18;
+      color: #fff8dc;
+      border-color: #745611;
+    }
+
+    .vol-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
       background: var(--card-bg);
-      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
     }
 
-    button.secondary:hover {
-      background: #e2d5c8;
+    .vol-wrap input[type="range"] {
+      width: 76px;
+      accent-color: #8f6b18;
     }
 
-    button.accent {
-      background: var(--accent);
-      color: #1a202c;
-    }
-
-    button.accent:hover {
-      background: #c58f24;
-    }
-
-    /* Board Container */
-    .board-container {
+    .board-wrap {
       position: relative;
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      background: var(--board-bg);
-      border-radius: 12px;
+      background: var(--bg-board);
+      border-radius: 14px;
       padding: 10px;
       touch-action: none;
       user-select: none;
-      -webkit-user-select: none;
-      box-shadow: 0 8px 20px rgba(119, 110, 101, 0.16);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
     }
 
     .grid {
-      width: 100%;
-      height: 100%;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      grid-template-rows: repeat(4, 1fr);
-      gap: 10px;
+      gap: 9px;
     }
 
-    .cell {
-      border-radius: 8px;
-      background: var(--cell-empty);
+    .tile {
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(1.75rem, 9vw, 2.55rem);
+      font-size: clamp(1.65rem, 7vw, 2.55rem);
       font-weight: 800;
-      line-height: 1;
-      color: var(--text-main);
-      transition: background-color 0.1s ease, color 0.1s ease;
-      position: relative;
-      will-change: transform;
+      transition: transform 0.11s ease, background-color 0.14s ease, color 0.14s ease;
+      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.14);
     }
 
-    .cell.has-tile {
-      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.08);
+    .tile.pop {
+      animation: popIn 0.16s ease-out;
     }
 
-    .cell.tile-spawn {
-      animation: tileSpawn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .cell.tile-merge {
-      animation: tileMerge 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .cell.tile-bad {
-      animation: tileShake 0.28s ease;
-    }
-
-    .cell.tile-win {
-      box-shadow: 0 0 0 2px #f6e05e, 0 0 18px rgba(214, 158, 46, 0.75);
-    }
-
-    @keyframes tileSpawn {
-      0% { transform: scale(0.45); opacity: 0.4; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-
-    @keyframes tileMerge {
-      0% { transform: scale(0.92); }
-      45% { transform: scale(1.16); }
+    @keyframes popIn {
+      0% { transform: scale(0.76); }
+      70% { transform: scale(1.07); }
       100% { transform: scale(1); }
     }
 
-    @keyframes tileShake {
-      0%, 100% { transform: translateX(0) scale(1); }
-      25% { transform: translateX(-4px) scale(1.06); }
-      75% { transform: translateX(4px) scale(1.06); }
-    }
-
-    /* Footer */
-    .footer-note {
-      text-align: center;
-      font-size: 0.76rem;
+    .hint-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
       color: var(--text-muted);
-      line-height: 1.4;
+      padding: 0 2px;
     }
 
-    /* Modal Overlay */
+    .toast {
+      min-height: 1.2em;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(26, 32, 44, 0.56);
-      backdrop-filter: blur(3px);
+      background: rgba(20, 18, 16, 0.62);
       display: none;
       align-items: center;
       justify-content: center;
@@ -266,139 +204,69 @@
 
     .modal-backdrop.open {
       display: flex;
-      animation: fadeIn 0.18s ease;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
     }
 
     .modal {
       width: 100%;
-      max-width: 390px;
-      background: var(--bg-page);
-      border-radius: 14px;
-      padding: 20px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+      max-width: 460px;
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
       display: flex;
       flex-direction: column;
       gap: 12px;
-      color: var(--text-main);
     }
 
-    .modal-title {
+    .modal h2 {
       margin: 0;
-      font-size: 1.45rem;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .modal-title.win {
-      color: #b7791f;
-    }
-
-    .modal-title.lose {
-      color: var(--danger);
+      font-size: 1.35rem;
     }
 
     .modal-summary {
-      font-size: 0.92rem;
-      background: var(--card-bg);
-      padding: 10px 12px;
-      border-radius: 8px;
-      display: flex;
-      justify-content: space-between;
-      font-weight: 700;
-    }
-
-    .recipes-label {
-      font-size: 0.82rem;
-      font-weight: 700;
+      font-size: 0.95rem;
       color: var(--text-muted);
-      margin-bottom: 4px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .recipes-box {
-      width: 100%;
-      height: 170px;
-      border: 1px solid #d4c6b8;
-      border-radius: 8px;
-      padding: 10px;
-      background: #fffdf9;
-      color: #4a433d;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Noto Sans CJK TC", monospace;
-      font-size: 0.9rem;
       line-height: 1.5;
-      resize: none;
-      outline: none;
     }
 
-    .recipes-box:focus {
-      border-color: var(--accent);
+    .receipt-box {
+      width: 100%;
+      min-height: 180px;
+      max-height: 280px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      background: #faf7f2;
+      color: var(--text-main);
     }
 
     .modal-actions {
       display: flex;
-      flex-wrap: wrap;
       gap: 8px;
       justify-content: flex-end;
-    }
-
-    .modal-actions button {
-      flex: 1 1 auto;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%) translateY(16px);
-      background: #2d3748;
-      color: #f7fafc;
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 80;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    @media (max-width: 380px) {
-      .app {
-        padding: 12px;
-      }
-      .board-container {
-        padding: 8px;
-      }
-      .grid {
-        gap: 8px;
-      }
+      flex-wrap: wrap;
     }
   </style>
 </head>
 <body>
-  <main class="app">
-    <header class="header">
-      <div class="title-wrap">
-        <h1 class="title">翰林盟主</h1>
-        <span class="subtitle">漢字合體 · 目標「主」</span>
+  <div class="app">
+    <header>
+      <div class="title-group">
+        <h1>漢字碰撞 · 貓狗公婆 </h1>
+        <p>合成「道」通關 · 配方保密中</p>
       </div>
       <div class="stats">
         <div class="stat-box">
           <div class="stat-label">分數</div>
           <div class="stat-value" id="scoreVal">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">最高分</div>
+          <div class="stat-value" id="bestVal">0</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">步數</div>
@@ -408,223 +276,133 @@
     </header>
 
     <div class="toolbar">
-      <div class="hint">
-        合併「日」「月」探索配方。<br />
-        小心出現 <strong>貪 (−64)</strong>!
+      <div class="btn-row">
+        <button class="primary" id="newGameBtn" type="button">新局</button>
+        <button id="discoveredBtn" type="button">已發現紀錄</button>
+        <button id="muteBtn" type="button">靜音</button>
       </div>
-      <div class="btn-group">
-        <button id="soundBtn" class="secondary" type="button" aria-label="Toggle Sound">🔊 聲音</button>
-        <button id="newGameBtn" type="button">重新遊戲</button>
+      <div class="vol-wrap">
+        <label for="volumeSlider">音量</label>
+        <input id="volumeSlider" type="range" min="0" max="100" value="85" />
       </div>
     </div>
 
-    <section class="board-container" id="boardContainer" aria-label="Game Board">
+    <div class="board-wrap" id="boardWrap">
       <div class="grid" id="grid"></div>
-    </section>
+    </div>
 
-    <p class="footer-note">
-      PC: Arrow keys or WASD &nbsp;·&nbsp; Mobile: Swipe on the board
-    </p>
-  </main>
+    <div class="hint-bar">
+      <span>電腦：方向鍵 / WASD 手機：滑動</span>
+      <span class="toast" id="toast"></span>
+    </div>
+  </div>
 
-  <!-- End Game Modal (WIN / LOSE) -->
   <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal">
-      <h2 class="modal-title" id="modalTitle">Game Over</h2>
-      <div class="modal-summary">
-        <span id="modalScore">分數: 0</span>
-        <span id="modalMoves">步數: 0</span>
-      </div>
-      <div>
-        <div class="recipes-label">
-          <span>本回合發現的配方</span>
-          <span id="recipesCount">0</span>
-        </div>
-        <textarea id="recipesBox" class="recipes-box" readonly aria-label="Discovered recipes"></textarea>
-      </div>
+      <h2 id="modalTitle">GAME OVER</h2>
+      <div class="modal-summary" id="modalSummary"></div>
+      <textarea class="receipt-box" id="receiptText" readonly></textarea>
       <div class="modal-actions">
-        <button id="copyRecipesBtn" class="secondary" type="button">抄寫配方</button>
-        <button id="continueBtn" class="accent" type="button" style="display:none;">繼續遊戲</button>
-        <button id="modalNewGameBtn" type="button">重新遊戲</button>
+        <button id="copyBtn" type="button">複製</button>
+        <button id="continueBtn" type="button" style="display:none;">繼續無盡</button>
+        <button class="primary" id="restartModalBtn" type="button">再玩一局</button>
+        <button id="closeModalBtn" type="button">關閉</button>
       </div>
     </div>
   </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite">抄了!</div>
-
   <script>
     (() => {
-      "use strict";
-
       const GRID_SIZE = 4;
-      const WIN_CHAR = "主";
-      const SPAWN_POOL = ["日", "月"];
-      const MASTER_GAIN_DEFAULT = 0.65;
+      const WIN_CHAR = "道";
+      const SPAWN_POOL = ["一", "二"];
+      const DIRECTIONS = ["UP", "DOWN", "LEFT", "RIGHT"];
+      const MASTER_GAIN_DEFAULT = 0.85;
+      const BEST_SCORE_KEY = "collide_zh_v2_best_score";
 
-      // Exact scoring table (貪 = -64 penalty, 主 = 256)
-      const CHAR_POINTS = {
-        "日": 1,
-        "月": 1,
-        "明": 2,
-        "天": 2,
-        "地": 2,
-        "人": 4,
-        "時": 8,
-        "利": 8,
-        "和": 8,
-        "文": 8,
-        "農": 8,
-        "工": 8,
-        "商": 16,
-        "士": 16,
-        "世": 24,
-        "官": 32,
-        "品": 32,
-        "富": 32,
-        "廉": 32,
-        "政": 96,
-        "主": 256,
-        "貪": -64
-      };
-
-      // Exact tile colors: [background, foreground]
       const TILE_COLORS = {
-        "":   ["#cdc1b4", "#776e65"],
-        "日": ["#eee4da", "#776e65"],
-        "月": ["#ede0c8", "#776e65"],
-        "明": ["#f2b179", "#f9f6f2"],
-        "天": ["#f59563", "#f9f6f2"],
-        "地": ["#f67c5f", "#f9f6f2"],
-        "人": ["#f65e3b", "#f9f6f2"],
-        "時": ["#edcf72", "#f9f6f2"],
-        "利": ["#edcc61", "#f9f6f2"],
-        "和": ["#edc850", "#f9f6f2"],
-        "文": ["#edc53f", "#f9f6f2"],
-        "農": ["#edc22e", "#f9f6f2"],
-        "工": ["#e4b826", "#f9f6f2"],
-        "商": ["#3c3a32", "#f9f6f2"],
-        "士": ["#5c5346", "#f9f6f2"],
-        "世": ["#7b5ea7", "#f9f6f2"],
-        "官": ["#2b6cb0", "#f9f6f2"],
-        "品": ["#2c7a7b", "#f9f6f2"],
-        "富": ["#b7791f", "#f9f6f2"],
-        "廉": ["#2f855a", "#f9f6f2"],
-        "政": ["#9b2c2c", "#f9f6f2"],
-        "主": ["#d69e2e", "#1a202c"],
-        "貪": ["#1a202c", "#feb2b2"]
+        "": ["#cdc1b4", "#776e65"],
+        "一": ["#e9e2d8", "#5f5850"],
+        "二": ["#d8cfc2", "#524b44"],
+        "三": ["#e09f7d", "#2c2623"],
+        "四": ["#d47a6a", "#fffaf5"],
+        "八": ["#c85a53", "#fffaf5"],
+        "九": ["#b86b77", "#fffaf5"],
+        "男": ["#6b8cae", "#f8fafc"],
+        "女": ["#8f7aa8", "#f8fafc"],
+        "公": ["#5c7c8a", "#f8fafc"],
+        "婆": ["#9c6678", "#fffaf5"],
+        "貓": ["#7b8d6a", "#f8fafc"],
+        "狗": ["#c5d5d2", "#111111"],
+        "基": ["#1d3f73", "#f1f5f9"],
+        "朋": ["#fcf6cf", "#ea580c"],
+        "昌": ["#9e6b52", "#fffaf5"],
+        "愛": ["#f4a89a", "#ffffff"],
+        "真": ["#4a5588", "#f8fafc"],
+        "美": ["#f3b6d8", "#6d28d9"],
+        "善": ["#e9f7c9", "#233314"],
+        "道": ["#d69e2e", "#fff4b8"],
+        "化": ["#c7dcd4", "#b83227"],
+        "龜": ["#2a9d8f", "#f1faf9"],
+        "蛐": ["#5c3a3e", "#e5d5d7"],
+        "嬲": ["#3b3542", "#dcd6e3"],
+        "姦": ["#242126", "#c9a3a8"],
       };
 
-      // 35 Balanced Recipes only (no legacy recipes; hidden until discovered)
+      const CHAR_POINTS = {
+        "一": 1, "二": 2, "三": 3, "四": 4,
+        "女": 5, "男": 5, "八": 8, "九": 9,
+        "婆": 10, "公": 10, "朋": 10, "基": 10,
+        "貓": 10, "狗": 10, "化": 10,
+        "愛": 20, "昌": 20, "美": 40, "善": 50,
+        "真": 60, "道": 100,
+        "蛐": -8, "龜": -8, "嬲": -16, "姦": -64,
+      };
+
       const RAW_RECIPES = [
-        ["日", "月", "明"],
-        ["日", "日", "天"],
-        ["月", "月", "地"],
-        ["地", "天", "人"],
-        ["天", "天", "時"],
-        ["地", "地", "利"],
-        ["人", "人", "和"],
-        ["人", "明", "文"],
-        ["文", "人", "士"],
-        ["地", "人", "農"],
-        ["日", "人", "工"],
-        ["利", "人", "商"],
-        ["和", "士", "官"],
-        ["官", "利", "貪"],
-        ["文", "明", "品"],
-        ["官", "品", "政"],
-        ["明", "明", "日"],
-        ["工", "商", "官"],
-        ["工", "工", "利"],
-        ["農", "農", "和"],
-        ["士", "士", "品"],
-        ["文", "士", "官"],
-        ["日", "文", "廉"],
-        ["利", "利", "商"],
-        ["和", "和", "士"],
-        ["士", "利", "官"],
-        ["文", "和", "官"],
-        ["文", "文", "品"],
-        ["貪", "品", "廉"],
-        ["廉", "廉", "貪"],
-        ["廉", "官", "政"],
-        ["官", "商", "貪"],
-        ["時", "時", "世"],
-        ["世", "世", "月"],
-        ["世", "政", "主"]
+        ["一", "一", "二"], ["一", "二", "三"], ["二", "二", "四"],
+        ["一", "三", "女"], ["一", "四", "男"], ["二", "四", "八"],
+        ["四", "四", "八"], ["三", "三", "九"], ["三", "男", "嬲"],
+        ["三", "女", "姦"], ["八", "女", "婆"], ["八", "男", "公"],
+        ["八", "婆", "蛐"], ["八", "公", "龜"], ["女", "女", "朋"],
+        ["男", "男", "基"], ["男", "女", "愛"], ["公", "婆", "真"],
+        ["男", "朋", "昌"], ["女", "昌", "美"], ["九", "基", "真"],
+        ["九", "愛", "善"], ["九", "女", "貓"], ["九", "男", "狗"],
+        ["狗", "狗", "姦"], ["貓", "貓", "美"], ["蛐", "龜", "化"],
+        ["貓", "狗", "化"], ["男", "化", "女"], ["女", "化", "男"],
+        ["嬲", "化", "善"], ["姦", "化", "美"], ["真", "美", "善"],
+        ["美", "善", "真"], ["真", "善", "道"],
+        // balanced_additions
+        ["姦", "嬲", "化"],
       ];
 
-      function makeKey(a, b) {
-        return a <= b ? `${a}|${b}` : `${b}|${a}`;
-      }
-
-      const RECIPES = new Map();
+      const recipeMap = new Map();
       for (const [a, b, res] of RAW_RECIPES) {
-        RECIPES.set(makeKey(a, b), res);
+        const key = a <= b ? `${a}|${b}` : `${b}|${a}`;
+        recipeMap.set(key, res);
       }
 
-      // Game State
-      let board = [];
-      let moves = 0;
-      let wonOnce = false;
-      let gameOver = false;
-      let soundEnabled = true;
-      let discoveredRecipes = new Map(); // normalizedKey -> "A + B = R"
-      let lastSpawnPos = null;           // "r,c"
-      let lastMergePositions = new Set(); // Set of "r,c"
-
-      // Centralized Web Audio graph: voices -> masterGain -> compressor -> destination
+      // Web Audio API with centralized master gain + compressor for louder, clean mobile output
       let audioCtx = null;
       let masterGain = null;
-      let compressor = null;
+      let muted = false;
 
-      // DOM Elements
-      const gridEl = document.getElementById("grid");
-      const boardContainer = document.getElementById("boardContainer");
-      const scoreVal = document.getElementById("scoreVal");
-      const movesVal = document.getElementById("movesVal");
-      const soundBtn = document.getElementById("soundBtn");
-      const newGameBtn = document.getElementById("newGameBtn");
-      const modalBackdrop = document.getElementById("modalBackdrop");
-      const modalTitle = document.getElementById("modalTitle");
-      const modalScore = document.getElementById("modalScore");
-      const modalMoves = document.getElementById("modalMoves");
-      const recipesCount = document.getElementById("recipesCount");
-      const recipesBox = document.getElementById("recipesBox");
-      const copyRecipesBtn = document.getElementById("copyRecipesBtn");
-      const continueBtn = document.getElementById("continueBtn");
-      const modalNewGameBtn = document.getElementById("modalNewGameBtn");
-      const toastEl = document.getElementById("toast");
-
-      // Build 16 cell DOM nodes once
-      const cellEls = [];
-      for (let r = 0; r < GRID_SIZE; r++) {
-        const rowEls = [];
-        for (let c = 0; c < GRID_SIZE; c++) {
-          const cell = document.createElement("div");
-          cell.className = "cell";
-          gridEl.appendChild(cell);
-          rowEls.push(cell);
-        }
-        cellEls.push(rowEls);
-      }
-
-      // --- Centralized Web Audio API Sound Effects ---
       function ensureAudio() {
-        if (!soundEnabled) return null;
+        if (muted) return null;
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return null;
         if (!audioCtx) {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (!AudioContextClass) return null;
-          audioCtx = new AudioContextClass();
+          audioCtx = new AudioContext();
+          const compressor = audioCtx.createDynamicsCompressor();
+          compressor.threshold.value = -14;
+          compressor.knee.value = 18;
+          compressor.ratio.value = 6;
+          compressor.attack.value = 0.003;
+          compressor.release.value = 0.18;
 
           masterGain = audioCtx.createGain();
-          masterGain.gain.setValueAtTime(MASTER_GAIN_DEFAULT, audioCtx.currentTime);
-
-          compressor = audioCtx.createDynamicsCompressor();
-          compressor.threshold.setValueAtTime(-14, audioCtx.currentTime);
-          compressor.knee.setValueAtTime(18, audioCtx.currentTime);
-          compressor.ratio.setValueAtTime(8, audioCtx.currentTime);
-          compressor.attack.setValueAtTime(0.003, audioCtx.currentTime);
-          compressor.release.setValueAtTime(0.18, audioCtx.currentTime);
+          const sliderVal = Number(document.getElementById("volumeSlider").value) / 100;
+          masterGain.gain.value = Number.isFinite(sliderVal) ? sliderVal : MASTER_GAIN_DEFAULT;
 
           masterGain.connect(compressor);
           compressor.connect(audioCtx.destination);
@@ -632,96 +410,90 @@
         if (audioCtx.state === "suspended") {
           audioCtx.resume().catch(() => {});
         }
-        if (masterGain && audioCtx) {
-          masterGain.gain.setTargetAtTime(MASTER_GAIN_DEFAULT, audioCtx.currentTime, 0.01);
-        }
         return audioCtx;
       }
 
-      function playTone({ type, freqStart, freqEnd, startTime, duration, peak, curve = "exp" }) {
+      function setVolumeFromSlider() {
+        const sliderVal = Number(document.getElementById("volumeSlider").value) / 100;
+        if (masterGain && audioCtx) {
+          masterGain.gain.setTargetAtTime(muted ? 0 : sliderVal, audioCtx.currentTime, 0.015);
+        }
+      }
+
+      function playTone(freq, duration, type = "triangle", peak = 0.55, delay = 0) {
         const ctx = ensureAudio();
         if (!ctx || !masterGain) return;
-
+        const now = ctx.currentTime + delay;
         const osc = ctx.createOscillator();
         const env = ctx.createGain();
         osc.type = type;
-        osc.frequency.setValueAtTime(freqStart, startTime);
-        if (curve === "linear") {
-          osc.frequency.linearRampToValueAtTime(freqEnd, startTime + duration);
-        } else {
-          osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), startTime + duration);
-        }
+        osc.frequency.setValueAtTime(freq, now);
 
-        env.gain.setValueAtTime(0.0001, startTime);
-        env.gain.linearRampToValueAtTime(peak, startTime + 0.012);
-        env.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+        env.gain.setValueAtTime(0.001, now);
+        env.gain.linearRampToValueAtTime(peak, now + 0.012);
+        env.gain.exponentialRampToValueAtTime(0.0008, now + duration);
 
         osc.connect(env);
         env.connect(masterGain);
-        osc.start(startTime);
-        osc.stop(startTime + duration + 0.02);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
       }
 
-      function playMoveSound() {
-        const ctx = ensureAudio();
-        if (!ctx) return;
-        playTone({
-          type: "triangle",
-          freqStart: 210,
-          freqEnd: 115,
-          startTime: ctx.currentTime,
-          duration: 0.065,
-          peak: 0.22
-        });
+      function playMoveSound(merges, wonNow) {
+        if (!merges.length) {
+          playTone(230, 0.07, "sine", 0.32);
+          return;
+        }
+        let hasNegative = false;
+        let maxPts = 0;
+        for (const m of merges) {
+          const res = m.res;
+          const pts = CHAR_POINTS[res] ?? 0;
+          if (pts < 0) hasNegative = true;
+          if (pts > maxPts) maxPts = pts;
+        }
+        if (wonNow) {
+          playTone(523.25, 0.16, "triangle", 0.75, 0);
+          playTone(659.25, 0.18, "triangle", 0.75, 0.08);
+          playTone(783.99, 0.22, "triangle", 0.8, 0.16);
+          playTone(1046.5, 0.38, "sine", 0.85, 0.24);
+          return;
+        }
+        if (hasNegative) {
+          playTone(190, 0.14, "sawtooth", 0.52, 0);
+          playTone(135, 0.22, "sawtooth", 0.5, 0.07);
+          return;
+        }
+        const base = 300 + Math.min(maxPts * 4.5, 420);
+        playTone(base, 0.09, "triangle", 0.62, 0);
+        playTone(base * 1.25, 0.13, "sine", 0.55, 0.055);
       }
 
-      function playMergeSound(tierValue) {
-        const ctx = ensureAudio();
-        if (!ctx) return;
-        const baseFreq = Math.min(920, 310 + Math.max(1, tierValue) * 4.5);
-        playTone({
-          type: "sine",
-          freqStart: baseFreq,
-          freqEnd: baseFreq * 1.25,
-          startTime: ctx.currentTime,
-          duration: 0.16,
-          peak: 0.34
-        });
-      }
+      // Game State
+      let board = [];
+      let moves = 0;
+      let won = false;
+      let continuedEndless = false;
+      let gameOver = false;
+      let bestScore = Number(localStorage.getItem(BEST_SCORE_KEY) || 0);
+      let discoveredRecipes = new Set();
+      let recentMerges = [];
+      let lastOutcome = "進行中";
+      let spawnFlash = new Set();
 
-      function playBadSound() {
-        const ctx = ensureAudio();
-        if (!ctx) return;
-        playTone({
-          type: "sawtooth",
-          freqStart: 135,
-          freqEnd: 75,
-          startTime: ctx.currentTime,
-          duration: 0.24,
-          peak: 0.3,
-          curve: "linear"
-        });
-      }
+      const gridEl = document.getElementById("grid");
+      const scoreEl = document.getElementById("scoreVal");
+      const bestEl = document.getElementById("bestVal");
+      const movesEl = document.getElementById("movesVal");
+      const toastEl = document.getElementById("toast");
 
-      function playWinSound() {
-        const ctx = ensureAudio();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        const notes = [523.25, 659.25, 783.99, 1046.5];
-        notes.forEach((freq, idx) => {
-          playTone({
-            type: "triangle",
-            freqStart: freq,
-            freqEnd: freq * 1.02,
-            startTime: now + idx * 0.09,
-            duration: 0.42,
-            peak: 0.36
-          });
-        });
-      }
+      const modalBackdrop = document.getElementById("modalBackdrop");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalSummary = document.getElementById("modalSummary");
+      const receiptText = document.getElementById("receiptText");
+      const continueBtn = document.getElementById("continueBtn");
 
-      // --- Core Game Logic ---
-      function createEmptyBoard() {
+      function emptyBoard() {
         return Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(""));
       }
 
@@ -730,34 +502,42 @@
         for (let r = 0; r < GRID_SIZE; r++) {
           for (let c = 0; c < GRID_SIZE; c++) {
             const ch = b[r][c];
-            if (ch) sum += (CHAR_POINTS[ch] ?? 0);
+            if (ch) sum += CHAR_POINTS[ch] ?? 0;
           }
         }
         return sum;
       }
 
-      function compressAndMergeLine(line) {
-        const tiles = [];
-        for (let i = 0; i < line.length; i++) {
-          if (line[i]) tiles.push(line[i]);
+      function spawnTile(b, trackFlash = false) {
+        const empties = [];
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            if (!b[r][c]) empties.push([r, c]);
+          }
         }
+        if (!empties.length) return null;
+        const [r, c] = empties[Math.floor(Math.random() * empties.length)];
+        const ch = SPAWN_POOL[Math.floor(Math.random() * SPAWN_POOL.length)];
+        b[r][c] = ch;
+        if (trackFlash) spawnFlash.add(`${r},${c}`);
+        return [r, c, ch];
+      }
 
+      function mergeLine(line) {
+        const tiles = line.filter(Boolean);
         const out = [];
         const merges = [];
-        const mergedIndices = [];
         let changed = false;
-
         let i = 0;
         while (i < tiles.length) {
           if (i + 1 < tiles.length) {
             const a = tiles[i];
             const b = tiles[i + 1];
-            const key = makeKey(a, b);
-            const res = RECIPES.get(key);
+            const key = a <= b ? `${a}|${b}` : `${b}|${a}`;
+            const res = recipeMap.get(key);
             if (res !== undefined) {
-              mergedIndices.push(out.length);
               out.push(res);
-              merges.push({ a, b, res, key });
+              merges.push({ a, b, res });
               changed = true;
               i += 2;
               continue;
@@ -766,206 +546,78 @@
           out.push(tiles[i]);
           i += 1;
         }
-
-        while (out.length < GRID_SIZE) {
-          out.push("");
-        }
-
-        if (!changed) {
-          for (let k = 0; k < GRID_SIZE; k++) {
-            if (out[k] !== line[k]) {
-              changed = true;
-              break;
-            }
+        while (out.length < GRID_SIZE) out.push("");
+        for (let k = 0; k < GRID_SIZE; k++) {
+          if (out[k] !== line[k]) {
+            changed = true;
+            break;
           }
         }
-
-        return { out, changed, merges, mergedIndices };
+        return { out, changed, merges };
       }
 
-      function simulateMove(srcBoard, direction) {
-        const next = createEmptyBoard();
-        let anyChanged = false;
-        const allMerges = [];
-        const mergedCoords = new Set();
+      function simulateMove(b, dir) {
+        const next = emptyBoard();
+        let changed = false;
+        const merges = [];
 
-        if (direction === "LEFT") {
+        if (dir === "LEFT") {
           for (let r = 0; r < GRID_SIZE; r++) {
-            const res = compressAndMergeLine(srcBoard[r]);
+            const res = mergeLine(b[r]);
             next[r] = res.out;
-            if (res.changed) anyChanged = true;
-            allMerges.push(...res.merges);
-            for (const c of res.mergedIndices) mergedCoords.add(`${r},${c}`);
+            if (res.changed) changed = true;
+            merges.push(...res.merges);
           }
-        } else if (direction === "RIGHT") {
+        } else if (dir === "RIGHT") {
           for (let r = 0; r < GRID_SIZE; r++) {
-            const rev = [...srcBoard[r]].reverse();
-            const res = compressAndMergeLine(rev);
+            const res = mergeLine([...b[r]].reverse());
             next[r] = res.out.reverse();
-            if (res.changed) anyChanged = true;
-            allMerges.push(...res.merges);
-            for (const idx of res.mergedIndices) {
-              const c = GRID_SIZE - 1 - idx;
-              mergedCoords.add(`${r},${c}`);
-            }
+            if (res.changed) changed = true;
+            merges.push(...res.merges);
           }
-        } else if (direction === "UP") {
+        } else if (dir === "UP") {
           for (let c = 0; c < GRID_SIZE; c++) {
-            const col = [];
-            for (let r = 0; r < GRID_SIZE; r++) col.push(srcBoard[r][c]);
-            const res = compressAndMergeLine(col);
+            const col = [b[0][c], b[1][c], b[2][c], b[3][c]];
+            const res = mergeLine(col);
             for (let r = 0; r < GRID_SIZE; r++) next[r][c] = res.out[r];
-            if (res.changed) anyChanged = true;
-            allMerges.push(...res.merges);
-            for (const r of res.mergedIndices) mergedCoords.add(`${r},${c}`);
+            if (res.changed) changed = true;
+            merges.push(...res.merges);
           }
-        } else if (direction === "DOWN") {
+        } else if (dir === "DOWN") {
           for (let c = 0; c < GRID_SIZE; c++) {
-            const col = [];
-            for (let r = GRID_SIZE - 1; r >= 0; r--) col.push(srcBoard[r][c]);
-            const res = compressAndMergeLine(col);
-            const revOut = res.out.reverse();
-            for (let r = 0; r < GRID_SIZE; r++) next[r][c] = revOut[r];
-            if (res.changed) anyChanged = true;
-            allMerges.push(...res.merges);
-            for (const idx of res.mergedIndices) {
-              const r = GRID_SIZE - 1 - idx;
-              mergedCoords.add(`${r},${c}`);
-            }
+            const col = [b[3][c], b[2][c], b[1][c], b[0][c]];
+            const res = mergeLine(col);
+            const rev = res.out.reverse();
+            for (let r = 0; r < GRID_SIZE; r++) next[r][c] = rev[r];
+            if (res.changed) changed = true;
+            merges.push(...res.merges);
           }
         }
-
-        return { board: next, changed: anyChanged, merges: allMerges, mergedCoords };
+        return { next, changed, merges };
       }
 
       function hasValidMove(b) {
-        for (const dir of ["UP", "DOWN", "LEFT", "RIGHT"]) {
-          if (simulateMove(b, dir).changed) return true;
-        }
-        return false;
+        return DIRECTIONS.some((d) => simulateMove(b, d).changed);
       }
 
-      function spawnTile(b) {
-        const empties = [];
-        for (let r = 0; r < GRID_SIZE; r++) {
-          for (let c = 0; c < GRID_SIZE; c++) {
-            if (!b[r][c]) empties.push([r, c]);
-          }
-        }
-        if (empties.length === 0) return null;
-        const [r, c] = empties[Math.floor(Math.random() * empties.length)];
-        const ch = SPAWN_POOL[Math.floor(Math.random() * SPAWN_POOL.length)];
-        b[r][c] = ch;
-        return `${r},${c}`;
-      }
-
-      function render() {
+      function buildReceiptText(outcomeLabel) {
         const score = computeScore(board);
-        scoreVal.textContent = String(score);
-        movesVal.textContent = String(moves);
-
-        for (let r = 0; r < GRID_SIZE; r++) {
-          for (let c = 0; c < GRID_SIZE; c++) {
-            const ch = board[r][c];
-            const el = cellEls[r][c];
-            const [bg, fg] = TILE_COLORS[ch] || ["#3c3a32", "#f9f6f2"];
-
-            el.textContent = ch;
-            el.style.backgroundColor = bg;
-            el.style.color = fg;
-
-            el.className = "cell";
-            if (ch) el.classList.add("has-tile");
-            if (ch === WIN_CHAR) el.classList.add("tile-win");
-
-            const posKey = `${r},${c}`;
-            if (lastMergePositions.has(posKey)) {
-              void el.offsetWidth;
-              el.classList.add(ch === "貪" ? "tile-bad" : "tile-merge");
-            } else if (lastSpawnPos === posKey) {
-              void el.offsetWidth;
-              el.classList.add("tile-spawn");
-            }
-          }
-        }
+        const list = Array.from(discoveredRecipes).sort();
+        const lines = [
+          `結果：${outcomeLabel}`,
+          `分數：${score} 步數：${moves}`,
+          `已發現配方數：${list.length}`,
+          "-------------------------",
+          ...(list.length ? list : ["（本局尚未觸發任何合成）"]),
+        ];
+        return lines.join("\n");
       }
 
-      function resetGame() {
-        closeModal();
-        board = createEmptyBoard();
-        moves = 0;
-        wonOnce = false;
-        gameOver = false;
-        discoveredRecipes.clear();
-        lastMergePositions.clear();
-        lastSpawnPos = null;
-
-        spawnTile(board);
-        lastSpawnPos = spawnTile(board);
-        render();
-      }
-
-      function handleMove(direction) {
-        if (gameOver || modalBackdrop.classList.contains("open")) return;
-
-        const result = simulateMove(board, direction);
-        if (!result.changed) return;
-
-        board = result.board;
-        moves += 1;
-        lastMergePositions = result.mergedCoords;
-
-        let hadBadMerge = false;
-        let maxMergeVal = 0;
-        let formedWin = false;
-
-        for (const m of result.merges) {
-          if (!discoveredRecipes.has(m.key)) {
-            discoveredRecipes.set(m.key, `${m.a} + ${m.b} = ${m.res}`);
-          }
-          if (m.res === "貪") hadBadMerge = true;
-          if (m.res === WIN_CHAR) formedWin = true;
-          const val = CHAR_POINTS[m.res] ?? 1;
-          if (val > maxMergeVal) maxMergeVal = val;
-        }
-
-        lastSpawnPos = spawnTile(board);
-        render();
-
-        if (formedWin && !wonOnce) {
-          wonOnce = true;
-          playWinSound();
-          openModal("WIN");
-          return;
-        }
-
-        if (hadBadMerge) {
-          playBadSound();
-        } else if (result.merges.length > 0) {
-          playMergeSound(maxMergeVal);
-        } else {
-          playMoveSound();
-        }
-
-        if (!hasValidMove(board)) {
-          gameOver = true;
-          openModal("LOSE");
-        }
-      }
-
-      // --- Modal & Copy Recipes ---
-      function openModal(outcome) {
-        const isWin = outcome === "WIN";
-        modalTitle.textContent = isWin ? "🎉 勝利！達成「主」" : "Game Over · 無路可走";
-        modalTitle.className = `modal-title ${isWin ? "win" : "lose"}`;
-        modalScore.textContent = `分數: ${computeScore(board)}`;
-        modalMoves.textContent = `步數: ${moves}`;
-
-        const list = Array.from(discoveredRecipes.values());
-        recipesCount.textContent = `${list.length} 項`;
-        recipesBox.value = list.length > 0 ? list.join("\n") : "(No recipes discovered yet)";
-        continueBtn.style.display = isWin ? "inline-block" : "none";
-
+      function openModal(title, summary, outcomeLabel, showContinue) {
+        modalTitle.textContent = title;
+        modalSummary.textContent = summary;
+        receiptText.value = buildReceiptText(outcomeLabel);
+        continueBtn.style.display = showContinue ? "inline-block" : "none";
         modalBackdrop.classList.add("open");
       }
 
@@ -973,80 +625,134 @@
         modalBackdrop.classList.remove("open");
       }
 
-      let toastTimer = null;
-      function showToast(msg) {
-        toastEl.textContent = msg;
-        toastEl.classList.add("show");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1800);
-      }
-
-      function copyRecipesToClipboard() {
-        const text = recipesBox.value;
-        if (!text) return;
-
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => {
-            showToast("配方抄了!");
-          }).catch(() => {
-            fallbackCopy();
-          });
-        } else {
-          fallbackCopy();
+      function render() {
+        const score = computeScore(board);
+        if (score > bestScore) {
+          bestScore = score;
+          localStorage.setItem(BEST_SCORE_KEY, String(bestScore));
         }
+        scoreEl.textContent = String(score);
+        bestEl.textContent = String(bestScore);
+        movesEl.textContent = String(moves);
 
-        function fallbackCopy() {
-          try {
-            recipesBox.focus();
-            recipesBox.select();
-            recipesBox.setSelectionRange(0, text.length);
-            const ok = document.execCommand("copy");
-            showToast(ok ? "配方抄了!" : "長按格子抄寫配方");
-          } catch {
-            showToast("Long-press box to copy");
+        gridEl.innerHTML = "";
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            const ch = board[r][c];
+            const [bg, fg] = TILE_COLORS[ch] || ["#3b3542", "#f9f6f2"];
+            const cell = document.createElement("div");
+            cell.className = "tile" + (spawnFlash.has(`${r},${c}`) ? " pop" : "");
+            cell.style.backgroundColor = bg;
+            cell.style.color = fg;
+            cell.textContent = ch;
+            gridEl.appendChild(cell);
           }
         }
+        spawnFlash.clear();
       }
 
-      // --- Event Listeners ---
-      window.addEventListener("keydown", (ev) => {
-        const keyMap = {
-          ArrowUp: "UP",
-          ArrowDown: "DOWN",
-          ArrowLeft: "LEFT",
-          ArrowRight: "RIGHT",
-          w: "UP", W: "UP",
-          s: "DOWN", S: "DOWN",
-          a: "LEFT", A: "LEFT",
-          d: "RIGHT", D: "RIGHT"
+      function resetGame() {
+        closeModal();
+        board = emptyBoard();
+        moves = 0;
+        won = false;
+        continuedEndless = false;
+        gameOver = false;
+        lastOutcome = "進行中";
+        discoveredRecipes = new Set();
+        recentMerges = [];
+        toastEl.textContent = "";
+        spawnTile(board, true);
+        spawnTile(board, true);
+        render();
+      }
+
+      function handleMove(dir) {
+        if (gameOver && !continuedEndless) return;
+        const sim = simulateMove(board, dir);
+        if (!sim.changed) return;
+
+        board = sim.next;
+        moves += 1;
+
+        for (const m of sim.merges) {
+          const pair = m.a <= m.b ? `${m.a} + ${m.b} = ${m.res}` : `${m.b} + ${m.a} = ${m.res}`;
+          discoveredRecipes.add(pair);
+          recentMerges.push(pair);
+        }
+
+        spawnTile(board, true);
+        const wonNow = board.some((row) => row.includes(WIN_CHAR));
+        playMoveSound(sim.merges, wonNow && !won);
+
+        if (sim.merges.length) {
+          const latest = sim.merges[sim.merges.length - 1];
+          toastEl.textContent = `${latest.a} + ${latest.b} → ${latest.res}`;
+        } else {
+          toastEl.textContent = "";
+        }
+
+        render();
+
+        if (wonNow && !won && !continuedEndless) {
+          won = true;
+          lastOutcome = "勝利";
+          openModal(
+            "達成「道」！",
+            `你在 ${moves} 步內合成出「道」，目前分數 ${computeScore(board)}。可複製下方已發現配方。`,
+            "勝利",
+            true
+          );
+          return;
+        }
+
+        if (!hasValidMove(board)) {
+          gameOver = true;
+          lastOutcome = won ? "勝利後結束" : "GAME OVER";
+          openModal(
+            "GAME OVER",
+            `共進行 ${moves} 步，最終分數 ${computeScore(board)}。可複製下方已發現配方。`,
+            lastOutcome,
+            false
+          );
+        }
+      }
+
+      // Keyboard controls: Arrows + WASD
+      window.addEventListener("keydown", (e) => {
+        if (modalBackdrop.classList.contains("open")) {
+          if (e.key === "Escape") closeModal();
+          return;
+        }
+        const map = {
+          ArrowUp: "UP", w: "UP", W: "UP",
+          ArrowDown: "DOWN", s: "DOWN", S: "DOWN",
+          ArrowLeft: "LEFT", a: "LEFT", A: "LEFT",
+          ArrowRight: "RIGHT", d: "RIGHT", D: "RIGHT",
         };
-        const dir = keyMap[ev.key];
-        if (!dir) return;
-        if (ev.key.startsWith("Arrow")) ev.preventDefault();
-        handleMove(dir);
+        const dir = map[e.key];
+        if (dir) {
+          e.preventDefault();
+          handleMove(dir);
+        }
       });
 
-      // Touch swipe handling on the board
+      // Touch swipe controls for iPhone / Android
+      const boardWrap = document.getElementById("boardWrap");
       let touchStartX = 0;
       let touchStartY = 0;
-      let touchActive = false;
-
-      boardContainer.addEventListener("touchstart", (ev) => {
-        if (ev.touches.length !== 1) return;
-        touchStartX = ev.touches[0].clientX;
-        touchStartY = ev.touches[0].clientY;
-        touchActive = true;
+      boardWrap.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
       }, { passive: true });
 
-      boardContainer.addEventListener("touchend", (ev) => {
-        if (!touchActive || ev.changedTouches.length === 0) return;
-        touchActive = false;
-        const dx = ev.changedTouches[0].clientX - touchStartX;
-        const dy = ev.changedTouches[0].clientY - touchStartY;
-        const minSwipe = 24;
-
-        if (Math.abs(dx) < minSwipe && Math.abs(dy) < minSwipe) return;
-
+      boardWrap.addEventListener("touchend", (e) => {
+        if (!e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        const threshold = 28;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < threshold) return;
         if (Math.abs(dx) > Math.abs(dy)) {
           handleMove(dx > 0 ? "RIGHT" : "LEFT");
         } else {
@@ -1054,18 +760,48 @@
         }
       }, { passive: true });
 
-      soundBtn.addEventListener("click", () => {
-        soundEnabled = !soundEnabled;
-        soundBtn.textContent = soundEnabled ? "🔊 聲音" : "🔇 靜音";
-        if (soundEnabled) ensureAudio();
+      // Buttons & audio controls
+      document.getElementById("newGameBtn").addEventListener("click", resetGame);
+      document.getElementById("restartModalBtn").addEventListener("click", resetGame);
+      document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+      continueBtn.addEventListener("click", () => {
+        continuedEndless = true;
+        closeModal();
       });
 
-      newGameBtn.addEventListener("click", resetGame);
-      modalNewGameBtn.addEventListener("click", resetGame);
-      continueBtn.addEventListener("click", closeModal);
-      copyRecipesBtn.addEventListener("click", copyRecipesToClipboard);
+      document.getElementById("discoveredBtn").addEventListener("click", () => {
+        openModal(
+          "已發現紀錄",
+          `目前分數 ${computeScore(board)} · 步數 ${moves}（不顯示未發現配方）`,
+          lastOutcome,
+          won && !continuedEndless
+        );
+      });
 
-      // Initialize game
+      document.getElementById("copyBtn").addEventListener("click", async () => {
+        receiptText.focus();
+        receiptText.select();
+        try {
+          await navigator.clipboard.writeText(receiptText.value);
+          toastEl.textContent = "已複製到剪貼簿";
+        } catch {
+          document.execCommand("copy");
+          toastEl.textContent = "已選取，可長按複製";
+        }
+      });
+
+      const muteBtn = document.getElementById("muteBtn");
+      muteBtn.addEventListener("click", () => {
+        muted = !muted;
+        muteBtn.textContent = muted ? "取消靜音" : "靜音";
+        setVolumeFromSlider();
+      });
+
+      document.getElementById("volumeSlider").addEventListener("input", () => {
+        ensureAudio();
+        setVolumeFromSlider();
+      });
+
       resetGame();
     })();
   </script>
